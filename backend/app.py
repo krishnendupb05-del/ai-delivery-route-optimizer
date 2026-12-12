@@ -215,11 +215,12 @@ def optimize():
     eval_res["trips"] = result.get("trips", [])
 
     # Preserve the algorithm names used by the existing frontend
-    result["algorithm"] = (
-        "Genetic Algorithm (GA)"
-        if algo_choice == "ga"
-        else "Ant Colony Optimization (ACO)"
-    )
+    algo_display_names = {
+        "ga": "Genetic Algorithm (GA)",
+        "dra": "Divine Religions Algorithm (DRA)",
+        "aco": "Ant Colony Optimization (ACO)",
+    }
+    result["algorithm"] = algo_display_names.get(algo_choice, "Ant Colony Optimization (ACO)")
 
     dist_saved_km = max(0.0, baseline_eval["distance_km"] - eval_res["distance_km"])
     pct_saved = (
@@ -336,58 +337,56 @@ def compare():
     baseline_eval = cost_fn.evaluate(naive_route)
     depot_id = next(s.id for s in stops if s.is_depot)
 
-    # Run ACO using Person 1's new algorithm engine
-    aco_res = run_engine_optimization(
-        stops=stops,
-        vehicle=vehicle,
-        distance_matrix=dm,
-        algorithm="aco",
-        num_ants=int(data.get("num_ants", 30)),
-        iterations=int(data.get("iterations", 80)),
-    )
-    aco_route = aco_res["route_ids"]
-    aco_eval = cost_fn.evaluate(aco_route)
-    aco_eval["num_trips"] = aco_res.get("num_trips", 1)
-    aco_eval["trips"] = aco_res.get("trips", [])
+    # Run ACO, GA, and DRA using the algorithm engine
+    iterations = int(data.get("iterations", 80))
+    solvers = [
+        (
+            "aco",
+            "Ant Colony Optimization (ACO)",
+            {"num_ants": int(data.get("num_ants", 30)), "iterations": iterations},
+        ),
+        (
+            "ga",
+            "Genetic Algorithm (GA)",
+            {"population_size": int(data.get("population_size", 40)), "generations": int(data.get("generations", iterations))},
+        ),
+        (
+            "dra",
+            "Divine Religions Algorithm (DRA)",
+            {"population_size": int(data.get("population_size", 30)), "iterations": iterations},
+        ),
+    ]
 
-    # Run GA using Person 1's new algorithm engine
-    ga_res = run_engine_optimization(
-        stops=stops,
-        vehicle=vehicle,
-        distance_matrix=dm,
-        algorithm="ga",
-        population_size=int(data.get("population_size", 40)),
-        generations=int(data.get("generations", 80)),
-    )
-    ga_route = ga_res["route_ids"]
-    ga_eval = cost_fn.evaluate(ga_route)
-    ga_eval["num_trips"] = ga_res.get("num_trips", 1)
-    ga_eval["trips"] = ga_res.get("trips", [])
-
-    return jsonify({
+    response_payload = {
         "baseline": {
             "distance_km": baseline_eval["distance_km"],
             "total_time_min": baseline_eval["total_time_min"],
-        },
-        "aco": {
-            "algorithm": "Ant Colony Optimization (ACO)",
-            "execution_time_ms": aco_res["execution_time_ms"],
-            "route_ids": aco_route,
-            "num_trips": aco_res.get("num_trips", 1),
-            "trips": aco_res.get("trips", []),
-            "evaluation": aco_eval,
-            "convergence": aco_res["convergence_history"],
-        },
-        "ga": {
-            "algorithm": "Genetic Algorithm (GA)",
-            "execution_time_ms": ga_res["execution_time_ms"],
-            "route_ids": ga_route,
-            "num_trips": ga_res.get("num_trips", 1),
-            "trips": ga_res.get("trips", []),
-            "evaluation": ga_eval,
-            "convergence": ga_res["convergence_history"],
-        },
-    })
+        }
+    }
+
+    for key, label, params in solvers:
+        res = run_engine_optimization(
+            stops=stops,
+            vehicle=vehicle,
+            distance_matrix=dm,
+            algorithm=key,
+            **params,
+        )
+        route = res["route_ids"]
+        ev = cost_fn.evaluate(route)
+        ev["num_trips"] = res.get("num_trips", 1)
+        ev["trips"] = res.get("trips", [])
+        response_payload[key] = {
+            "algorithm": label,
+            "execution_time_ms": res["execution_time_ms"],
+            "route_ids": route,
+            "num_trips": res.get("num_trips", 1),
+            "trips": res.get("trips", []),
+            "evaluation": ev,
+            "convergence": res["convergence_history"],
+        }
+
+    return jsonify(response_payload)
 
 
 @app.route("/api/analytics", methods=["GET"])

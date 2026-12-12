@@ -605,7 +605,15 @@ async function runComparisonBenchmark() {
     document.getElementById('cmpGaExec').textContent = `${data.ga.execution_time_ms} ms`;
     document.getElementById('cmpGaViolations').textContent = data.ga.evaluation.violations.length;
 
-    renderComparisonChart(data.aco.convergence, data.ga.convergence);
+    // DRA stats
+    if (data.dra) {
+      document.getElementById('cmpDraDist').textContent = `${data.dra.evaluation.distance_km} km`;
+      document.getElementById('cmpDraTime').textContent = `${data.dra.evaluation.total_time_min} mins`;
+      document.getElementById('cmpDraExec').textContent = `${data.dra.execution_time_ms} ms`;
+      document.getElementById('cmpDraViolations').textContent = data.dra.evaluation.violations.length;
+    }
+
+    renderComparisonChart(data.aco.convergence, data.ga.convergence, data.dra ? data.dra.convergence : []);
   } catch (err) {
     alert('Benchmark error: ' + err);
   } finally {
@@ -614,7 +622,7 @@ async function runComparisonBenchmark() {
   }
 }
 
-function renderComparisonChart(acoConv, gaConv) {
+function renderComparisonChart(acoConv, gaConv, draConv = []) {
   const ctx = document.getElementById('compareConvergenceChart').getContext('2d');
   if (compareChart) {
     compareChart.destroy();
@@ -622,32 +630,45 @@ function renderComparisonChart(acoConv, gaConv) {
 
   const acoList = acoConv || [];
   const gaList = gaConv || [];
-  const maxLen = Math.max(acoList.length, gaList.length);
+  const draList = draConv || [];
+  const maxLen = Math.max(acoList.length, gaList.length, draList.length);
   const labels = Array.from({ length: maxLen }, (_, i) => i + 1);
 
   const acoCosts = acoList.map((c) => (typeof c === 'object' && c !== null ? c.best_cost : c));
   const gaCosts = gaList.map((c) => (typeof c === 'object' && c !== null ? c.best_cost : c));
+  const draCosts = draList.map((c) => (typeof c === 'object' && c !== null ? c.best_cost : c));
+
+  const datasets = [
+    {
+      label: 'Ant Colony Optimization (ACO)',
+      borderColor: '#38bdf8',
+      backgroundColor: 'rgba(56, 189, 248, 0.1)',
+      data: acoCosts,
+      tension: 0.3,
+    },
+    {
+      label: 'Genetic Algorithm (GA)',
+      borderColor: '#a855f7',
+      backgroundColor: 'rgba(168, 85, 247, 0.1)',
+      data: gaCosts,
+      tension: 0.3,
+    },
+  ];
+  if (draCosts.length > 0) {
+    datasets.push({
+      label: 'Divine Religions Algorithm (DRA)',
+      borderColor: '#f59e0b',
+      backgroundColor: 'rgba(245, 158, 11, 0.1)',
+      data: draCosts,
+      tension: 0.3,
+    });
+  }
 
   compareChart = new Chart(ctx, {
     type: 'line',
     data: {
       labels: labels,
-      datasets: [
-        {
-          label: 'Ant Colony Optimization (ACO)',
-          borderColor: '#38bdf8',
-          backgroundColor: 'rgba(56, 189, 248, 0.1)',
-          data: acoCosts,
-          tension: 0.3,
-        },
-        {
-          label: 'Genetic Algorithm (GA)',
-          borderColor: '#a855f7',
-          backgroundColor: 'rgba(168, 85, 247, 0.1)',
-          data: gaCosts,
-          tension: 0.3,
-        },
-      ],
+      datasets: datasets,
     },
     options: {
       responsive: true,

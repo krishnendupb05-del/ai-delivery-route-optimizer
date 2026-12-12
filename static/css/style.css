@@ -574,7 +574,7 @@ body {
 /* Comparison Modal Styling */
 .compare-stats-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 14px;
 }
 
@@ -593,6 +593,7 @@ body {
 
 .aco-box h4 { color: var(--primary); }
 .ga-box h4 { color: var(--purple); }
+.dra-box h4 { color: var(--warning); }
 
 .stat-row {
   display: flex;

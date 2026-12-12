@@ -62,6 +62,7 @@
               <select id="algorithmSelect" class="input-control">
                 <option value="aco" selected>Ant Colony Optimization (ACO)</option>
                 <option value="ga">Genetic Algorithm (GA)</option>
+                <option value="dra">Divine Religions Algorithm (DRA)</option>
               </select>
             </div>
             <div class="form-group">
@@ -288,7 +289,7 @@
   <div id="compareModal" class="modal-overlay hidden">
     <div class="modal-card modal-lg">
       <div class="modal-header">
-        <h3><i class="fa-solid fa-code-compare"></i> Comparative Benchmarking: ACO vs Genetic Algorithm</h3>
+        <h3><i class="fa-solid fa-code-compare"></i> Comparative Benchmarking: ACO vs GA vs DRA</h3>
         <button id="btnCloseCompareModal" class="btn-close">&times;</button>
       </div>
       <div class="modal-body">
@@ -307,6 +308,13 @@
             <div class="stat-row"><span>Execution Time:</span> <strong id="cmpGaExec">-- ms</strong></div>
             <div class="stat-row"><span>Violations:</span> <strong id="cmpGaViolations">0</strong></div>
           </div>
+          <div class="stat-box dra-box">
+            <h4>Divine Religions (DRA)</h4>
+            <div class="stat-row"><span>Best Distance:</span> <strong id="cmpDraDist">-- km</strong></div>
+            <div class="stat-row"><span>Total Time:</span> <strong id="cmpDraTime">-- mins</strong></div>
+            <div class="stat-row"><span>Execution Time:</span> <strong id="cmpDraExec">-- ms</strong></div>
+            <div class="stat-row"><span>Violations:</span> <strong id="cmpDraViolations">0</strong></div>
+          </div>
         </div>
         <div class="compare-chart-wrapper">
           <canvas id="compareConvergenceChart"></canvas>
@@ -323,6 +331,6 @@
   <!-- Scripts -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="/static/js/app.js?v=4"></script>
+  <script src="/static/js/app.js?v=5"></script>
 </body>
 </html>
