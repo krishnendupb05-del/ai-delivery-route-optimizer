@@ -4,7 +4,7 @@ from algorithms.core_models import Stop as LegacyStop
 from algorithms.core_models import Vehicle as LegacyVehicle
 from algorithms.core_models import DistanceMatrix as LegacyDistanceMatrix
 
-from algorithms.engine import aco, dra, ga
+from algorithms.engine import abc, aco, dra, ga
 from algorithms.engine.constraints import evaluate_route
 from algorithms.engine.models.stop import (
     Priority as EnginePriority,
@@ -141,6 +141,17 @@ def optimize(
             warm_start=warm_order,
         )
         algorithm_name = "DRA"
+    elif algorithm.lower() == "abc":
+        result = abc.run(
+            problem,
+            params=abc.ABCParams(
+                colony_size=max(2, population_size),
+                iterations=max(1, iterations),
+            ),
+            seed=seed,
+            warm_start=warm_order,
+        )
+        algorithm_name = "ABC"
     else:
         result = aco.run(
             problem,

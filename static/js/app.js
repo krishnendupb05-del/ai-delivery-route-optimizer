@@ -613,7 +613,20 @@ async function runComparisonBenchmark() {
       document.getElementById('cmpDraViolations').textContent = data.dra.evaluation.violations.length;
     }
 
-    renderComparisonChart(data.aco.convergence, data.ga.convergence, data.dra ? data.dra.convergence : []);
+    // ABC stats
+    if (data.abc) {
+      document.getElementById('cmpAbcDist').textContent = `${data.abc.evaluation.distance_km} km`;
+      document.getElementById('cmpAbcTime').textContent = `${data.abc.evaluation.total_time_min} mins`;
+      document.getElementById('cmpAbcExec').textContent = `${data.abc.execution_time_ms} ms`;
+      document.getElementById('cmpAbcViolations').textContent = data.abc.evaluation.violations.length;
+    }
+
+    renderComparisonChart(
+      data.aco.convergence,
+      data.ga.convergence,
+      data.dra ? data.dra.convergence : [],
+      data.abc ? data.abc.convergence : []
+    );
   } catch (err) {
     alert('Benchmark error: ' + err);
   } finally {
@@ -622,7 +635,7 @@ async function runComparisonBenchmark() {
   }
 }
 
-function renderComparisonChart(acoConv, gaConv, draConv = []) {
+function renderComparisonChart(acoConv, gaConv, draConv = [], abcConv = []) {
   const ctx = document.getElementById('compareConvergenceChart').getContext('2d');
   if (compareChart) {
     compareChart.destroy();
@@ -631,12 +644,14 @@ function renderComparisonChart(acoConv, gaConv, draConv = []) {
   const acoList = acoConv || [];
   const gaList = gaConv || [];
   const draList = draConv || [];
-  const maxLen = Math.max(acoList.length, gaList.length, draList.length);
+  const abcList = abcConv || [];
+  const maxLen = Math.max(acoList.length, gaList.length, draList.length, abcList.length);
   const labels = Array.from({ length: maxLen }, (_, i) => i + 1);
 
   const acoCosts = acoList.map((c) => (typeof c === 'object' && c !== null ? c.best_cost : c));
   const gaCosts = gaList.map((c) => (typeof c === 'object' && c !== null ? c.best_cost : c));
   const draCosts = draList.map((c) => (typeof c === 'object' && c !== null ? c.best_cost : c));
+  const abcCosts = abcList.map((c) => (typeof c === 'object' && c !== null ? c.best_cost : c));
 
   const datasets = [
     {
@@ -660,6 +675,15 @@ function renderComparisonChart(acoConv, gaConv, draConv = []) {
       borderColor: '#f59e0b',
       backgroundColor: 'rgba(245, 158, 11, 0.1)',
       data: draCosts,
+      tension: 0.3,
+    });
+  }
+  if (abcCosts.length > 0) {
+    datasets.push({
+      label: 'Artificial Bee Colony (ABC)',
+      borderColor: '#10b981',
+      backgroundColor: 'rgba(16, 185, 129, 0.1)',
+      data: abcCosts,
       tension: 0.3,
     });
   }

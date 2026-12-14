@@ -594,6 +594,7 @@ body {
 .aco-box h4 { color: var(--primary); }
 .ga-box h4 { color: var(--purple); }
 .dra-box h4 { color: var(--warning); }
+.abc-box h4 { color: var(--success); }
 
 .stat-row {
   display: flex;

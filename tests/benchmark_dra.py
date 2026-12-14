@@ -12,7 +12,8 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from algorithms.core_models import DistanceMatrix
-from algorithms.engine import aco, dra, ga
+from algorithms.engine import abc, aco, dra, ga
+from algorithms.engine.abc import ABCParams
 from algorithms.engine.aco import ACOParams, nearest_neighbour_order
 from algorithms.engine.constraints import evaluate_route
 from algorithms.engine.dra import DRAParams
@@ -91,6 +92,14 @@ def run_suite(label: str, problem: RoutingProblem, iterations: int = 80, pop_siz
             dra.run(
                 problem,
                 params=DRAParams(population_size=pop_size, iterations=iterations),
+                seed=seed,
+            ),
+        ),
+        (
+            "Artificial Bee (ABC)",
+            abc.run(
+                problem,
+                params=ABCParams(colony_size=pop_size, iterations=iterations),
                 seed=seed,
             ),
         ),

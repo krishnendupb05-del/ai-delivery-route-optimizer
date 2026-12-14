@@ -18,6 +18,7 @@ export default function ConfigPanel({ config, onChange }) {
               <option value="aco">Ant Colony Optimization (ACO)</option>
               <option value="ga">Genetic Algorithm (GA)</option>
               <option value="dra">Divine Religions Algorithm (DRA)</option>
+              <option value="abc">Artificial Bee Colony (ABC)</option>
             </select>
           </div>
           <div className="form-group">

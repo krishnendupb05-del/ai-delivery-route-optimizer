@@ -218,6 +218,7 @@ def optimize():
     algo_display_names = {
         "ga": "Genetic Algorithm (GA)",
         "dra": "Divine Religions Algorithm (DRA)",
+        "abc": "Artificial Bee Colony (ABC)",
         "aco": "Ant Colony Optimization (ACO)",
     }
     result["algorithm"] = algo_display_names.get(algo_choice, "Ant Colony Optimization (ACO)")
@@ -337,7 +338,7 @@ def compare():
     baseline_eval = cost_fn.evaluate(naive_route)
     depot_id = next(s.id for s in stops if s.is_depot)
 
-    # Run ACO, GA, and DRA using the algorithm engine
+    # Run ACO, GA, DRA, and ABC using the algorithm engine
     iterations = int(data.get("iterations", 80))
     solvers = [
         (
@@ -353,6 +354,11 @@ def compare():
         (
             "dra",
             "Divine Religions Algorithm (DRA)",
+            {"population_size": int(data.get("population_size", 30)), "iterations": iterations},
+        ),
+        (
+            "abc",
+            "Artificial Bee Colony (ABC)",
             {"population_size": int(data.get("population_size", 30)), "iterations": iterations},
         ),
     ]

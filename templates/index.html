@@ -63,6 +63,7 @@
                 <option value="aco" selected>Ant Colony Optimization (ACO)</option>
                 <option value="ga">Genetic Algorithm (GA)</option>
                 <option value="dra">Divine Religions Algorithm (DRA)</option>
+                <option value="abc">Artificial Bee Colony (ABC)</option>
               </select>
             </div>
             <div class="form-group">
@@ -289,7 +290,7 @@
   <div id="compareModal" class="modal-overlay hidden">
     <div class="modal-card modal-lg">
       <div class="modal-header">
-        <h3><i class="fa-solid fa-code-compare"></i> Comparative Benchmarking: ACO vs GA vs DRA</h3>
+        <h3><i class="fa-solid fa-code-compare"></i> Comparative Benchmarking: ACO vs GA vs DRA vs ABC</h3>
         <button id="btnCloseCompareModal" class="btn-close">&times;</button>
       </div>
       <div class="modal-body">
@@ -314,6 +315,13 @@
             <div class="stat-row"><span>Total Time:</span> <strong id="cmpDraTime">-- mins</strong></div>
             <div class="stat-row"><span>Execution Time:</span> <strong id="cmpDraExec">-- ms</strong></div>
             <div class="stat-row"><span>Violations:</span> <strong id="cmpDraViolations">0</strong></div>
+          </div>
+          <div class="stat-box abc-box">
+            <h4>Artificial Bee Colony (ABC)</h4>
+            <div class="stat-row"><span>Best Distance:</span> <strong id="cmpAbcDist">-- km</strong></div>
+            <div class="stat-row"><span>Total Time:</span> <strong id="cmpAbcTime">-- mins</strong></div>
+            <div class="stat-row"><span>Execution Time:</span> <strong id="cmpAbcExec">-- ms</strong></div>
+            <div class="stat-row"><span>Violations:</span> <strong id="cmpAbcViolations">0</strong></div>
           </div>
         </div>
         <div class="compare-chart-wrapper">
