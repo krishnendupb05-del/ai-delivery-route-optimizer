@@ -15,6 +15,7 @@ from algorithms.engine_adapter import optimize as run_engine_optimization
 from algorithms.ga import GeneticAlgorithmOptimizer
 from backend import database
 from backend.disruption import DisruptionEngine
+from backend.geocoding import geocode_place
 from backend.models import StopModel, VehicleConfigModel
 
 app = Flask(
@@ -56,13 +57,47 @@ def get_stops():
     return jsonify([s.to_dict() for s in stops])
 
 
+@app.route("/api/geocode", methods=["GET"])
+def geocode_lookup():
+    query = request.args.get("q", "").strip()
+    if not query:
+        return jsonify({"success": False, "error": "Query parameter 'q' is required"}), 400
+    try:
+        lat, lng, resolved = geocode_place(query)
+        return jsonify({
+            "success": True,
+            "query": query,
+            "lat": lat,
+            "lng": lng,
+            "resolved_name": resolved,
+        })
+    except ValueError as err:
+        return jsonify({"success": False, "error": str(err)}), 422
+
+
 @app.route("/api/stops", methods=["POST"])
 def add_stop():
     data = request.json or {}
     try:
-        name = data.get("name", "New Delivery Stop")
-        lat = float(data.get("lat"))
-        lng = float(data.get("lng"))
+        place_name = (data.get("place_name") or "").strip()
+        raw_name = (data.get("name") or "").strip()
+        name = raw_name or place_name
+        if not name:
+            return jsonify({"success": False, "error": "Place name is required."}), 422
+
+        raw_lat = data.get("lat")
+        raw_lng = data.get("lng")
+        resolved_place = name
+
+        if raw_lat is None or raw_lng is None or raw_lat == "" or raw_lng == "":
+            try:
+                lat, lng, resolved_place = geocode_place(place_name or name)
+            except ValueError as geo_err:
+                return jsonify({"success": False, "error": str(geo_err)}), 422
+        else:
+            lat = float(raw_lat)
+            lng = float(raw_lng)
+
         demand = float(data.get("demand", 20.0))
         tw_start = float(data.get("tw_start", 0.0))
         tw_end = float(data.get("tw_end", 480.0))
@@ -97,7 +132,14 @@ def add_stop():
             priority=priority,
             is_depot=False,
         )
-        return jsonify({"success": True, "id": stop_id}), 201
+        return jsonify({
+            "success": True,
+            "id": stop_id,
+            "name": name,
+            "lat": lat,
+            "lng": lng,
+            "resolved_place": resolved_place,
+        }), 201
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 400
 

@@ -230,10 +230,10 @@ function renderClosurePolylines() {
 // Add Stop
 async function handleAddStop(e) {
   e.preventDefault();
+  const placeName = document.getElementById('newStopName').value.trim();
   const payload = {
-    name: document.getElementById('newStopName').value,
-    lat: parseFloat(document.getElementById('newStopLat').value),
-    lng: parseFloat(document.getElementById('newStopLng').value),
+    name: placeName,
+    place_name: placeName,
     demand: parseFloat(document.getElementById('newStopDemand').value),
     priority: document.getElementById('newStopPriority').value,
     tw_start: parseFloat(document.getElementById('newStopTwStart').value),
@@ -246,10 +246,13 @@ async function handleAddStop(e) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
+    const data = await res.json().catch(() => ({}));
     if (res.ok) {
       document.getElementById('addStopModal').classList.add('hidden');
       document.getElementById('addStopForm').reset();
       await loadStops();
+    } else {
+      alert(data.error || data.message || 'Could not resolve place name.');
     }
   } catch (err) {
     alert('Error saving stop: ' + err);

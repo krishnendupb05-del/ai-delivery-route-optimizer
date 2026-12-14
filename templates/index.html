@@ -239,18 +239,11 @@
       <form id="addStopForm">
         <div class="modal-body">
           <div class="form-group">
-            <label>Stop Name / Customer</label>
-            <input type="text" id="newStopName" class="input-control" placeholder="e.g. Chengannur Medical Center" required>
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Latitude</label>
-              <input type="number" step="0.0001" id="newStopLat" class="input-control" value="9.3200" required>
-            </div>
-            <div class="form-group">
-              <label>Longitude</label>
-              <input type="number" step="0.0001" id="newStopLng" class="input-control" value="76.6200" required>
-            </div>
+            <label>Place Name</label>
+            <input type="text" id="newStopName" class="input-control" placeholder="e.g. Kottayam, Kerala or Thiruvalla" required>
+            <small style="color: var(--text-muted); font-size: 0.75rem; margin-top: 4px; display: block;">
+              Coordinates are automatically resolved from the place name.
+            </small>
           </div>
           <div class="form-row">
             <div class="form-group">

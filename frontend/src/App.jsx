@@ -186,13 +186,16 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setShowAddStop(false);
         form.reset();
         await loadStops();
+        return null;
       }
+      return data.error || data.message || 'Could not save stop.';
     } catch (err) {
-      alert('Error saving stop: ' + err);
+      return 'Error saving stop: ' + err;
     }
   };
 
